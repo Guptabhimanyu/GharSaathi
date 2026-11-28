@@ -164,7 +164,7 @@ T = {
 HI = {"Factory / industrial worker": "फैक्ट्री / औद्योगिक मज़दूर", "Construction worker": "निर्माण मज़दूर",
       "Domestic / gig / informal worker": "घरेलू / गिग / असंगठित कामगार", "Student": "विद्यार्थी",
       "Salaried employee (private)": "निजी नौकरीपेशा",
-      "Government employee": "सरकारी कर्मचारी", "Street vendor / rickshaw puller": "रेहड़ी-पटरी विक्रेता / रिक्शा चालक", "Self-employed / small business": "स्वरोज़गार / छोटा व्यवसाय",
+      "Government employee / Public Sector": "सरकारी कर्मचारी / सार्वजनिक क्षेत्र", "Street vendor / rickshaw puller": "रेहड़ी-पटरी विक्रेता / रिक्शा चालक", "Self-employed / small business": "स्वरोज़गार / छोटा व्यवसाय",
       "Other": "अन्य", "Female": "महिला", "Male": "पुरुष", "Short-term rental": "अल्पकालिक किराया",
       "Long-term rental": "दीर्घकालिक किराया", "Own a house": "अपना घर लेना", "Not sure": "पक्का नहीं पता",
       "Salary slips": "वेतन पर्ची", "Bank statements only": "सिर्फ़ बैंक स्टेटमेंट",
