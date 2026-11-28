@@ -162,13 +162,15 @@ T = {
 }
 HI = {"Factory / industrial worker": "फैक्ट्री / औद्योगिक मज़दूर", "Construction worker": "निर्माण मज़दूर",
       "Domestic / gig / informal worker": "घरेलू / गिग / असंगठित कामगार", "Student": "विद्यार्थी",
-      "Salaried employee (private)": "निजी नौकरीपेशा", "Self-employed / small business": "स्वरोज़गार / छोटा व्यवसाय",
+      "Salaried employee (private)": "निजी नौकरीपेशा",
+      "Government employee": "सरकारी कर्मचारी", "Street vendor / rickshaw puller": "रेहड़ी-पटरी विक्रेता / रिक्शा चालक", "Self-employed / small business": "स्वरोज़गार / छोटा व्यवसाय",
       "Other": "अन्य", "Female": "महिला", "Male": "पुरुष", "Short-term rental": "अल्पकालिक किराया",
       "Long-term rental": "दीर्घकालिक किराया", "Own a house": "अपना घर लेना", "Not sure": "पक्का नहीं पता",
       "Salary slips": "वेतन पर्ची", "Bank statements only": "सिर्फ़ बैंक स्टेटमेंट",
       "Mostly cash, no proof": "ज़्यादातर नकद, कोई प्रमाण नहीं"}
 OCC = ["Factory / industrial worker", "Construction worker", "Domestic / gig / informal worker", "Student",
-       "Salaried employee (private)", "Self-employed / small business", "Other"]
+       "Salaried employee (private)", "Government employee", "Street vendor / rickshaw puller",
+       "Self-employed / small business", "Other"]
 GENDER, NEED = ["Female", "Male", "Other"], ["Short-term rental", "Long-term rental", "Own a house", "Not sure"]
 PROOF = ["Salary slips", "Bank statements only", "Mostly cash, no proof"]
 SELECT, OTHER_CITY = "Select...", "My city/town is not listed"
