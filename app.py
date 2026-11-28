@@ -170,7 +170,7 @@ HI = {"Factory / industrial worker": "फैक्ट्री / औद्यो
       "Salary slips": "वेतन पर्ची", "Bank statements only": "सिर्फ़ बैंक स्टेटमेंट",
       "Mostly cash, no proof": "ज़्यादातर नकद, कोई प्रमाण नहीं"}
 OCC = ["Factory / industrial worker", "Construction worker", "Domestic / gig / informal worker", "Student",
-       "Salaried employee (private)", "Government employee / public sector", "Street vendor / rickshaw puller",
+       "Salaried employee (private)", "Government employee / Public Sector Employee", "Street vendor / rickshaw puller",
        "Self-employed / small business", "Other"]
 GENDER, NEED = ["Female", "Male", "Other"], ["Short-term rental", "Long-term rental", "Own a house", "Not sure"]
 PROOF = ["Salary slips", "Bank statements only", "Mostly cash, no proof"]
