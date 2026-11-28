@@ -1,0 +1,35 @@
+name: Refresh documents
+
+on:
+  schedule:
+    - cron: "30 21 * * *"   # every day at 03:00 India time (21:30 UTC)
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install what the refresh needs
+        run: pip install requests beautifulsoup4 pymupdf fastembed numpy
+      - name: Download new documents and rebuild the index
+        run: python refresh.py
+      - name: Commit only if a document really changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet -- data/raw data/index/emb.npy data/index/docs; then
+            echo "No document changes today."
+            git reset -q
+          else
+            git commit -m "Auto-refresh documents"
+            git push
+          fi

@@ -14,11 +14,14 @@ from bs4 import BeautifulSoup
 
 RAW, MANIFEST = Path("data/raw"), Path("data/manifest.json")
 ALLOWED_SUFFIXES = (".gov.in", ".nic.in")
+REPORT: dict = {}  # document id -> what happened in the latest check (shown in the app sidebar)
 HEADERS = {"User-Agent": "Mozilla/5.0 (housing-guide research project)"}
 
 
 def _skip(sid: str, reason: str):
-    if any(RAW.glob(f"{sid}.*")):
+    have = any(RAW.glob(f"{sid}.*"))
+    REPORT[sid] = f"failed ({reason}), " + ("using the saved copy" if have else "no copy yet")
+    if have:
         print(f"warn {sid}: {reason}; keeping cached copy")
     else:
         print(f"MISSING {sid}: {reason}; no copy yet. Open the URL in your browser, save the file as data/raw/{sid}.pdf (or .txt), then run refresh.py again")
@@ -38,11 +41,13 @@ def html_to_text(html: str) -> str:
 
 def fetch_all(force: bool = False) -> list[str]:
     RAW.mkdir(parents=True, exist_ok=True)
+    REPORT.clear()
     manifest, changed = load_manifest(), []
     for s in json.loads(Path("sources.json").read_text()):
         host = urlparse(s["url"]).hostname or ""
         if not host.endswith(ALLOWED_SUFFIXES):
             print(f"skip {s['id']}: {host} is not an allowed official domain")
+            REPORT[s["id"]] = "skipped (not an official .gov.in / .nic.in site)"
             continue
         m = manifest.get(s["id"], {})
         headers = dict(HEADERS)
@@ -59,6 +64,7 @@ def fetch_all(force: bool = False) -> list[str]:
         if r.status_code == 304:
             m["checked_at"] = now
             manifest[s["id"]] = m
+            REPORT[s["id"]] = "up to date"
             continue
         if r.status_code != 200:
             _skip(s["id"], f"HTTP {r.status_code}")
@@ -82,6 +88,9 @@ def fetch_all(force: bool = False) -> list[str]:
             m.update(sha256=digest, changed_at=now)
             changed.append(s["id"])
             print(f"updated {s['id']}")
+            REPORT[s["id"]] = "updated"
+        else:
+            REPORT[s["id"]] = "up to date"
         manifest[s["id"]] = m
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps(manifest, indent=2))

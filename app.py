@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -589,11 +590,32 @@ else:
                 st.session_state.history += [{"role": "user", "content": q}, {"role": "assistant", "content": answer}]
 
 # ------------------------------------------------------------------ sidebar
-st.sidebar.caption(f"Documents last checked: {last_checked()}")
-if refresh.is_running():
-    st.sidebar.caption("Checking for document updates in the background...")
-if st.sidebar.button("Check for updates now"):
-    refresh.start_background(now=True)
-    st.sidebar.caption("Started. Reload the page in a minute to see the result.")
+@st.fragment(run_every=5 if refresh.is_running() else None)  # polls every 5 s only while a check is running
+def refresh_panel():
+    s = refresh.status()
+    if s["running"]:
+        st.session_state["_was_refreshing"] = True
+        st.caption("🔄 Checking for document updates in the background...")
+    elif st.session_state.pop("_was_refreshing", False):
+        st.rerun()  # the check just finished: reload so new documents and dates show up
+    st.caption(f"Documents last checked: {last_checked()}")
+    if s["last"]:
+        ago = int((time.time() - s["last"]) / 60)
+        st.caption(f"Last automatic check ended {ago} min ago. Next one in about {s['next_in_s'] / 3600:.1f} h "
+                   f"(it runs when someone opens the app).")
+    else:
+        st.caption(f"Automatic check: runs when the app starts, then about every {s['interval_h']:g} h.")
+    with st.expander("Document status"):
+        if not s["report"]:
+            st.caption("No check has finished since the app started.")
+        for doc_id, msg in sorted(s["report"].items()):
+            st.caption(("✅ " if msg in ("up to date", "updated") else "⚠️ ") + f"{doc_id}: {msg}")
+
+
+with st.sidebar:
+    refresh_panel()
+    if st.button("Check for updates now"):
+        refresh.start_background(now=True)
+        st.rerun()
 _found = [p.name for p in llm.PROVIDERS.values() if p.enabled]
 st.sidebar.caption("LLM keys found: " + (", ".join(_found) if _found else "none (add them in Settings → Secrets)"))
