@@ -595,14 +595,23 @@ def refresh_panel():
     s = refresh.status()
     if s["running"]:
         st.session_state["_was_refreshing"] = True
-        st.caption("🔄 Checking for document updates in the background...")
+        st.caption(f"🔄 Checking for document updates: {s['step'] or 'starting'}...")
     elif st.session_state.pop("_was_refreshing", False):
         st.rerun()  # the check just finished: reload so new documents and dates show up
-    st.caption(f"Documents last checked: {last_checked()}")
-    if s["last"]:
+    verified = last_checked()
+    st.caption(f"Documents last verified: {verified}")
+    if s["error"]:
+        st.caption(f"⚠️ The last check failed: {s['error']}")
+    elif s["last"]:
         ago = int((time.time() - s["last"]) / 60)
-        st.caption(f"Last automatic check ended {ago} min ago. Next one in about {s['next_in_s'] / 3600:.1f} h "
-                   f"(it runs when someone opens the app).")
+        st.caption(f"Last check ended {ago} min ago. Next one in about {s['next_in_s'] / 3600:.1f} h (it starts when someone opens the app).")
+        report = s["report"]
+        bad = [k for k, v in report.items() if v.startswith(("failed", "skipped"))]
+        if report and len(bad) == len(report):
+            st.caption("⚠️ This server could not reach any of the government sites, so documents are only as recent as the last "
+                       "update pushed to GitHub. Run refresh.py on your own computer, or use the scheduled job (see README).")
+        elif bad:
+            st.caption(f"⚠️ {len(bad)} of {len(report)} documents could not be checked (see Document status).")
     else:
         st.caption(f"Automatic check: runs when the app starts, then about every {s['interval_h']:g} h.")
     with st.expander("Document status"):

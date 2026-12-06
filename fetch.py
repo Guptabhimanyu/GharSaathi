@@ -5,6 +5,7 @@ re-embed documents whose text actually changed. If a site is down we keep the la
 """
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -15,6 +16,7 @@ from bs4 import BeautifulSoup
 RAW, MANIFEST = Path("data/raw"), Path("data/manifest.json")
 ALLOWED_SUFFIXES = (".gov.in", ".nic.in")
 REPORT: dict = {}  # document id -> what happened in the latest check (shown in the app sidebar)
+TIMEOUT = (8, 30)  # seconds to connect, seconds to read: a blocked or slow site is given up on quickly
 HEADERS = {"User-Agent": "Mozilla/5.0 (housing-guide research project)"}
 
 
@@ -39,59 +41,67 @@ def html_to_text(html: str) -> str:
     return "\n".join(ln for ln in lines if ln)
 
 
-def fetch_all(force: bool = False) -> list[str]:
+def _fetch_one(s: dict, m: dict, force: bool) -> dict:
+    """Download one document (runs in a worker thread). Returns what happened; the caller writes files and the manifest."""
+    host = urlparse(s["url"]).hostname or ""
+    if not host.endswith(ALLOWED_SUFFIXES):
+        return {"report": "skipped (not an official .gov.in / .nic.in site)", "note": f"skip {s['id']}: {host} is not an allowed official domain"}
+    headers = dict(HEADERS)
+    if not force and m.get("etag"):
+        headers["If-None-Match"] = m["etag"]
+    if not force and m.get("last_modified"):
+        headers["If-Modified-Since"] = m["last_modified"]
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    try:
+        r = requests.get(s["url"], headers=headers, timeout=TIMEOUT)
+    except requests.RequestException as e:
+        return {"fail": type(e).__name__}
+    if r.status_code == 304:
+        return {"report": "up to date", "m": {**m, "checked_at": now}}
+    if r.status_code != 200:
+        return {"fail": f"HTTP {r.status_code}"}
+    if s["type"] == "html":
+        try:
+            html = r.content.decode("utf-8")
+        except UnicodeDecodeError:
+            html = r.content.decode(r.apparent_encoding or "latin-1", errors="replace")
+        data, ext = html_to_text(html).encode(), "txt"
+    else:
+        data, ext = r.content, "pdf"
+        if not data.startswith(b"%PDF"):
+            return {"fail": "response is not a PDF"}
+    digest = hashlib.sha256(data).hexdigest()
+    m = {**m, "label": s["label"], "url": s["url"], "state": s.get("state", ""), "etag": r.headers.get("ETag"),
+         "last_modified": r.headers.get("Last-Modified"), "checked_at": now}
+    if digest != m.get("sha256"):
+        return {"report": "updated", "changed": True, "write": (RAW / f"{s['id']}.{ext}", data),
+                "m": {**m, "sha256": digest, "changed_at": now}, "note": f"updated {s['id']}"}
+    return {"report": "up to date", "m": m}
+
+
+def fetch_all(force: bool = False, progress=None) -> list[str]:
+    """Check every source at the same time (4 at once) with short timeouts, so one slow site cannot hold up the rest."""
     RAW.mkdir(parents=True, exist_ok=True)
     REPORT.clear()
     manifest, changed = load_manifest(), []
-    for s in json.loads(Path("sources.json").read_text()):
-        host = urlparse(s["url"]).hostname or ""
-        if not host.endswith(ALLOWED_SUFFIXES):
-            print(f"skip {s['id']}: {host} is not an allowed official domain")
-            REPORT[s["id"]] = "skipped (not an official .gov.in / .nic.in site)"
-            continue
-        m = manifest.get(s["id"], {})
-        headers = dict(HEADERS)
-        if not force and m.get("etag"):
-            headers["If-None-Match"] = m["etag"]
-        if not force and m.get("last_modified"):
-            headers["If-Modified-Since"] = m["last_modified"]
-        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        try:
-            r = requests.get(s["url"], headers=headers, timeout=60)
-        except requests.RequestException as e:
-            _skip(s["id"], type(e).__name__)
-            continue
-        if r.status_code == 304:
-            m["checked_at"] = now
-            manifest[s["id"]] = m
-            REPORT[s["id"]] = "up to date"
-            continue
-        if r.status_code != 200:
-            _skip(s["id"], f"HTTP {r.status_code}")
-            continue
-        if s["type"] == "html":
-            try:
-                html = r.content.decode("utf-8")
-            except UnicodeDecodeError:
-                html = r.content.decode(r.apparent_encoding or "latin-1", errors="replace")
-            data, ext = html_to_text(html).encode(), "txt"
-        else:
-            data, ext = r.content, "pdf"
-            if not data.startswith(b"%PDF"):
-                _skip(s["id"], "response is not a PDF")
-                continue
-        digest = hashlib.sha256(data).hexdigest()
-        m.update(label=s["label"], url=s["url"], state=s.get("state", ""), etag=r.headers.get("ETag"),
-                 last_modified=r.headers.get("Last-Modified"), checked_at=now)
-        if digest != m.get("sha256"):
-            (RAW / f"{s['id']}.{ext}").write_bytes(data)
-            m.update(sha256=digest, changed_at=now)
-            changed.append(s["id"])
-            print(f"updated {s['id']}")
-            REPORT[s["id"]] = "updated"
-        else:
-            REPORT[s["id"]] = "up to date"
-        manifest[s["id"]] = m
+    sources = json.loads(Path("sources.json").read_text(encoding="utf-8"))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = pool.map(lambda s: _fetch_one(s, manifest.get(s["id"], {}), force), sources)
+        for n, (s, res) in enumerate(zip(sources, results), 1):
+            if res.get("note"):
+                print(res["note"])
+            if "fail" in res:
+                _skip(s["id"], res["fail"])
+            else:
+                REPORT[s["id"]] = res["report"]
+                if res.get("write"):
+                    res["write"][0].write_bytes(res["write"][1])
+                if res.get("changed"):
+                    changed.append(s["id"])
+                if res.get("m"):
+                    manifest[s["id"]] = res["m"]
+            if progress:
+                progress(n, len(sources))
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps(manifest, indent=2))
     return changed
