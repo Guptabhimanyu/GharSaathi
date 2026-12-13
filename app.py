@@ -83,7 +83,7 @@ T = {
         "link_arh": "Rental housing (ARH) page", "link_iss": "Interest subsidy (ISS) page", "link_faq": "Official FAQ",
         "band": "Income band", "band_over": "Your income is above every limit (up to ₹{top} lakh), so income-linked benefits may not apply.",
         "band_note": "Limits from the official portal, checked {checked}.",
-        "docs_title": "Documents to keep ready", "docs_note": "From the official portal's “Documents Required” page (copied Nov 2026). For rental housing (ARH), confirm the list on the ARH portal.",
+        "good_to_know": "Good to know", "docs_title": "Documents to keep ready", "docs_note": "From the official portal's “Documents Required” page (copied Nov 2026). For rental housing (ARH), confirm the list on the ARH portal.",
         "step": "Step {n} of 3", "st1": "Where", "st2": "About you", "st3": "Needs",
         "state_docs": "State documents used for {s}: {n}",
         "state_none": "No {s}-specific documents in my library yet, so this guide uses national rules. Check local rules with your urban local body.", "s1": "Where do you live?", "s2": "About you", "s3": "What do you need?",
@@ -130,7 +130,7 @@ T = {
         "link_arh": "किराये का आवास (ARH) पेज", "link_iss": "ब्याज सब्सिडी (ISS) पेज", "link_faq": "आधिकारिक FAQ",
         "band": "आय वर्ग", "band_over": "आपकी आय हर सीमा से ऊपर है (₹{top} लाख तक), इसलिए आय-आधारित लाभ लागू नहीं हो सकते।",
         "band_note": "सीमाएँ आधिकारिक पोर्टल से, जाँच: {checked}।",
-        "docs_title": "तैयार रखने के दस्तावेज़", "docs_note": "आधिकारिक पोर्टल के “आवश्यक दस्तावेज़” पेज से (नवंबर 2026 में लिया गया)। किराये के आवास (ARH) के लिए सूची ARH पोर्टल पर दोबारा जाँचें।",
+        "good_to_know": "ध्यान दें", "docs_title": "तैयार रखने के दस्तावेज़", "docs_note": "आधिकारिक पोर्टल के “आवश्यक दस्तावेज़” पेज से (नवंबर 2026 में लिया गया)। किराये के आवास (ARH) के लिए सूची ARH पोर्टल पर दोबारा जाँचें।",
         "step": "चरण {n} / 3", "st1": "स्थान", "st2": "आप", "st3": "ज़रूरत",
         "state_docs": "{s} के राज्य-स्तरीय दस्तावेज़: {n}",
         "state_none": "{s} के लिए अभी कोई राज्य-स्तरीय दस्तावेज़ नहीं है, इसलिए यह गाइड राष्ट्रीय नियमों पर आधारित है। स्थानीय नियम अपने नगर निकाय से पूछें।", "s1": "आप कहाँ रहते हैं?", "s2": "आपके बारे में", "s3": "आपको क्या चाहिए?",
@@ -304,6 +304,19 @@ def show_band(profile):
         text = t("band_over", top=f"{d['top'] / 100000:g}")
     st.markdown(f"<div class='gs-band'>{html.escape(text)}</div>", unsafe_allow_html=True)
     st.caption(t("band_note", checked=d["checked"]))
+
+
+def show_notes(profile):
+    """A fixed, sourced note for people who want a long-term rental (ARH is designed for short stays)."""
+    if "long-term" not in profile.need.lower():
+        return
+    n = rules.note("arh_long_term")
+    if not n:
+        return
+    with st.container(border=True):
+        st.markdown(f"**ℹ️ {t('good_to_know')}**")
+        st.markdown(n[lang()])
+        st.caption(" · ".join(f"[{s['label']}]({s['url']})" for s in n.get("sources", [])))
 
 
 def show_documents(profile):
@@ -494,6 +507,7 @@ else:
         docs = retriever.state_docs(profile.state)
         st.caption("📍 " + (t("state_docs", s=profile.state, n=len(docs)) if docs else t("state_none", s=profile.state)))
         st.caption(f"{t('generated')} {by}")
+        show_notes(profile)
         show_documents(profile)
         if profile.wants_loan() and st.session_state.get("loan_choice") != "yes":
             st.info("💳 " + t("loan_hint"))

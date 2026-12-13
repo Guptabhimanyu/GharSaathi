@@ -23,3 +23,7 @@ def describe(annual_income: int) -> dict:
         "top": bands[-1]["max"] if bands else None, "open": open_v, "closed": [v for v in verts if v not in open_v],
         "checked": r.get("checked", ""), "known": bool(bands),
     }
+
+
+def note(key: str) -> dict:
+    return _load().get("notes", {}).get(key, {})

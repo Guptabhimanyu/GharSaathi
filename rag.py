@@ -29,7 +29,7 @@ Rules:
 - If passages conflict, prefer the more recent / PMAY-U 2.0 document and say that older documents differ.
 - Use plain, simple language. Mention that rules can change and the person should confirm at the official portal or their urban local body.
 - Before recommending any route, compare its income limit and other conditions in the passages with the person's annual income and situation. Never recommend a route they do not qualify for.
-- Do not confuse how long a rental project must operate (for example 25 years) with how long a tenant may stay; say what the passages say about each.
+- Do not confuse how long a rental project must operate (for example 25 years) with how long a tenant may stay; say what the passages say about each. Never say or imply that a lease is long-term or renewable unless a passage says so.
 - Be brief: lead with the direct answer, then only what this person needs. No tables, no repeated caveats.
 - Copy numbers and amounts exactly from the passages. Anything not in the passages must be labelled "general tip (not from the documents)" or left out.
 - You are not official advice."""
@@ -137,7 +137,7 @@ def personalized_plan(retriever: Retriever, profile: Profile, lang: str = "en"):
         "**Your best options** (1 to 3 bullets, one line each; only real options, never restate an option or add procedure steps)\n"
         "**Check before applying** (max 3 bullets, only conditions that depend on facts you don't know)\n"
         "**Next steps** (max 4 short numbered steps)\n"
-        f"Stay on the person's stated need ({profile.need}). If it is a rental, do NOT list buying or building routes; instead end "
+        f"Stay on the person's stated need ({profile.need}). If it is a rental, do NOT list buying or building routes, and never add generic or conditional bullets such as 'If you belong to...'; instead end "
         "the 'Next steps' with one line about owning a house later: if the passages say a beneficiary can use only one vertical, make it a "
         "caution ('Only one vertical can be used, so confirm with your ULB before switching to a buying route'); otherwise say they can ask "
         "about owning later. Never write '(unknown)'; phrase unknowns as an action, e.g. 'Confirm that you have not...'. "
