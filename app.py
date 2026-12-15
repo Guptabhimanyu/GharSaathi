@@ -31,37 +31,60 @@ if _stale:
     st.stop()
 
 st.markdown("""<style>
-.block-container {max-width: 760px; padding-top: 4rem;}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
+.stApp, .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp button, .stApp input, .stApp textarea {font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif !important;}
+.stApp {background: #F6FAF9;}
+.block-container {max-width: 780px; padding-top: 4rem; padding-bottom: 3rem;}
+h2, h3 {color: #0B4F4A; letter-spacing: -0.2px;}
+/* buttons */
+div.stButton > button {border-radius: 12px; font-weight: 600; padding: 0.55rem 1.1rem; transition: box-shadow .15s, transform .05s;}
+div.stButton > button:hover {box-shadow: 0 2px 8px rgba(15,118,110,.18);}
+div.stButton > button:active {transform: translateY(1px);}
 button[kind="primary"], button[data-testid="stBaseButton-primary"] {background: #0F766E !important; border-color: #0F766E !important; color: #fff !important;}
 button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {background: #115E59 !important; border-color: #115E59 !important;}
-div.stButton > button {border-radius: 12px; font-weight: 600; padding: 0.55rem 1.1rem;}
-div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 14px; box-shadow: 0 1px 4px rgba(15, 118, 110, 0.08);}
-.gs-hero {background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%); color: #fff; border-radius: 20px;
-          padding: 1.3rem 1.5rem; margin-bottom: 0.8rem; box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);}
-.gs-hero-title {font-size: 2rem; font-weight: 800; line-height: 1.2;}
-.gs-hero-sub {opacity: 0.95; margin-top: 0.25rem; font-size: 1.02rem;}
-.gs-note {background: #F0F7F5; border-left: 4px solid #0F766E; border-radius: 8px; padding: 0.5rem 0.8rem;
-          font-size: 0.85rem; color: #374151; margin-bottom: 1rem;}
-.gs-steps {display: flex; gap: 0.5rem; margin: 0.4rem 0 1rem;}
-.gs-step {flex: 1; text-align: center; padding: 0.45rem 0.2rem; border-radius: 999px; background: #EEF2F1;
-          color: #6B7280; font-weight: 600; font-size: 0.9rem;}
-.gs-step span {display: inline-block; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; border-radius: 50%;
-               background: #D1D5DB; color: #fff; margin-right: 0.4rem; font-size: 0.8rem;}
-.gs-step.active {background: #0F766E; color: #fff;}
-.gs-step.active span {background: #fff; color: #0F766E;}
-.gs-step.done {background: #CCEBE6; color: #0F766E;}
-.gs-step.done span {background: #0F766E;}
-.gs-band {background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; border-radius: 12px;
-          padding: 0.6rem 0.9rem; font-weight: 600; margin-bottom: 0.8rem;}
-.gs-chip {display: inline-block; background: #E6F4F1; color: #0F766E; border-radius: 999px;
-          padding: 3px 12px; margin: 2px 6px 2px 0; font-size: 0.9rem;}
-.gs-marquee {background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; border-radius: 10px; overflow: hidden;
+/* big choice tiles */
+[class*="st-key-tile_"] button {width: 100%; min-height: 4.2rem; font-size: 1.05rem; border-radius: 16px; justify-content: flex-start; padding-left: 1.1rem; text-align: left;}
+[class*="st-key-tile_"] button[kind="secondary"], [class*="st-key-tile_"] button[data-testid="stBaseButton-secondary"] {background: #fff; border: 1.5px solid #D5E3E0; color: #1F2937;}
+[class*="st-key-tile_"] button[kind="secondary"]:hover, [class*="st-key-tile_"] button[data-testid="stBaseButton-secondary"]:hover {border-color: #0F766E; color: #0F766E;}
+/* make other controls follow the theme even if .streamlit/config.toml is missing */
+button[role="tab"][aria-selected="true"] {color: #0F766E !important;}
+div[data-baseweb="tab-highlight"] {background-color: #0F766E !important;}
+button[data-testid="stBaseButton-pillsActive"], button[data-testid="stBaseButton-segmented_controlActive"] {background: #CCEBE6 !important; border-color: #0F766E !important; color: #0B4F4A !important;}
+/* cards */
+div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 16px; background: #fff; box-shadow: 0 1px 6px rgba(15, 118, 110, 0.09);}
+.gs-card {background: #fff; border: 1px solid #E3ECEA; border-left: 6px solid var(--c); border-radius: 16px; padding: 0.9rem 1.1rem 0.7rem;
+          margin: 0 0 0.85rem; box-shadow: 0 1px 6px rgba(15, 118, 110, 0.09); animation: gs-fade .35s ease both;}
+.gs-card-h {display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.05rem; color: #0B4F4A; margin-bottom: 0.35rem;}
+.gs-ico {display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--bg);}
+.gs-card ul, .gs-card ol {margin: 0.2rem 0 0.4rem 1.1rem; padding: 0;} .gs-card li {margin: 0.28rem 0; line-height: 1.5;} .gs-card p {margin: 0.3rem 0; line-height: 1.5;}
+.gs-cite {color: #0F766E; font-size: 0.72rem; font-weight: 600; margin-left: 1px;}
+.gs-opt {--c: #16A34A; --bg: #DCFCE7;} .gs-chk {--c: #D97706; --bg: #FEF3C7;} .gs-nxt {--c: #2563EB; --bg: #DBEAFE;} .gs-st {--c: #7C3AED; --bg: #EDE9FE;}
+@keyframes gs-fade {from {opacity: 0; transform: translateY(6px);} to {opacity: 1; transform: none;}}
+/* header */
+.gs-hero {background: linear-gradient(135deg, #0B5F59 0%, #14B8A6 100%); color: #fff; border-radius: 22px; padding: 1.4rem 1.6rem; margin-bottom: 0.7rem;
+          box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28);}
+.gs-hero-title {font-size: 2.1rem; font-weight: 800; line-height: 1.15;}
+.gs-hero-sub {opacity: 0.96; margin-top: 0.3rem; font-size: 1.04rem;}
+.gs-badges {display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.35rem;}
+.gs-badges span {background: #E6F4F1; color: #0B4F4A; border-radius: 999px; padding: 3px 11px; font-size: 0.8rem; font-weight: 600;}
+.gs-marquee {background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; border-radius: 12px; overflow: hidden;
              white-space: nowrap; margin-bottom: 0.7rem; font-weight: 600; font-size: 0.92rem;}
 .gs-marquee span {display: inline-block; padding: 0.45rem 0 0.45rem 100%; animation: gs-scroll 30s linear infinite;}
 .gs-marquee:hover span {animation-play-state: paused;}
 @keyframes gs-scroll {from {transform: translateX(0);} to {transform: translateX(-100%);}}
-@media (prefers-reduced-motion: reduce) {.gs-marquee {white-space: normal;} .gs-marquee span {animation: none; padding: 0.45rem 0.8rem;}}
-@media (max-width: 640px) {.block-container {padding-left: 1rem; padding-right: 1rem;} .gs-hero-title {font-size: 1.6rem;}}
+/* steps, chips, badges */
+.gs-steps {display: flex; gap: 0.5rem; margin: 0.4rem 0 1rem;}
+.gs-step {flex: 1; text-align: center; padding: 0.5rem 0.2rem; border-radius: 999px; background: #EAF1EF; color: #6B7280; font-weight: 600; font-size: 0.9rem;}
+.gs-step span {display: inline-block; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; border-radius: 50%; background: #CBD5D3; color: #fff; margin-right: 0.4rem; font-size: 0.8rem;}
+.gs-step.active {background: #0F766E; color: #fff; box-shadow: 0 3px 10px rgba(15, 118, 110, .3);}
+.gs-step.active span {background: #fff; color: #0F766E;}
+.gs-step.done {background: #CCEBE6; color: #0F766E;}
+.gs-step.done span {background: #0F766E;}
+.gs-band {background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; border-radius: 14px; padding: 0.65rem 1rem; font-weight: 700; margin-bottom: 0.4rem;}
+.gs-chip {display: inline-block; background: #E6F4F1; color: #0F766E; border-radius: 999px; padding: 4px 13px; margin: 2px 6px 2px 0; font-size: 0.9rem; font-weight: 600;}
+.gs-foot {text-align: center; color: #6B7280; font-size: 0.8rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #E3ECEA;}
+@media (prefers-reduced-motion: reduce) {.gs-marquee {white-space: normal;} .gs-marquee span {animation: none; padding: 0.45rem 0.8rem;} .gs-card {animation: none;}}
+@media (max-width: 640px) {.block-container {padding-left: 1rem; padding-right: 1rem;} .gs-hero-title {font-size: 1.65rem;} .gs-hero {padding: 1.1rem 1.2rem;}}
 </style>""", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ text
@@ -84,6 +107,8 @@ T = {
         "band": "Income band", "band_over": "Your income is above every limit (up to ₹{top} lakh), so income-linked benefits may not apply.",
         "band_note": "Limits from the official portal, checked {checked}.",
         "good_to_know": "Good to know", "docs_title": "Documents to keep ready", "docs_note": "From the official portal's “Documents Required” page (copied Nov 2026). For rental housing (ARH), confirm the list on the ARH portal.",
+        "badge1": "Official sources only", "badge2": "Hindi + English", "badge3": "Free, no sign-up",
+        "foot": "Made for learning. Not a government service.",
         "step": "Step {n} of 3", "st1": "Where", "st2": "About you", "st3": "Needs",
         "state_docs": "State documents used for {s}: {n}",
         "state_none": "No {s}-specific documents in my library yet, so this guide uses national rules. Check local rules with your urban local body.", "s1": "Where do you live?", "s2": "About you", "s3": "What do you need?",
@@ -131,6 +156,8 @@ T = {
         "band": "आय वर्ग", "band_over": "आपकी आय हर सीमा से ऊपर है (₹{top} लाख तक), इसलिए आय-आधारित लाभ लागू नहीं हो सकते।",
         "band_note": "सीमाएँ आधिकारिक पोर्टल से, जाँच: {checked}।",
         "good_to_know": "ध्यान दें", "docs_title": "तैयार रखने के दस्तावेज़", "docs_note": "आधिकारिक पोर्टल के “आवश्यक दस्तावेज़” पेज से (नवंबर 2026 में लिया गया)। किराये के आवास (ARH) के लिए सूची ARH पोर्टल पर दोबारा जाँचें।",
+        "badge1": "केवल आधिकारिक स्रोत", "badge2": "हिन्दी + English", "badge3": "मुफ़्त, बिना साइन-अप",
+        "foot": "सीखने के लिए बनाया गया। यह सरकारी सेवा नहीं है।",
         "step": "चरण {n} / 3", "st1": "स्थान", "st2": "आप", "st3": "ज़रूरत",
         "state_docs": "{s} के राज्य-स्तरीय दस्तावेज़: {n}",
         "state_none": "{s} के लिए अभी कोई राज्य-स्तरीय दस्तावेज़ नहीं है, इसलिए यह गाइड राष्ट्रीय नियमों पर आधारित है। स्थानीय नियम अपने नगर निकाय से पूछें।", "s1": "आप कहाँ रहते हैं?", "s2": "आपके बारे में", "s3": "आपको क्या चाहिए?",
@@ -340,8 +367,40 @@ def steps_bar(step: int):
     st.markdown(f"<div class='gs-steps'>{items}</div>", unsafe_allow_html=True)
 
 
+def _inline(s: str) -> str:
+    s = html.escape(s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    return re.sub(r"\[(\d+)\]", r"<sup class='gs-cite'>[\1]</sup>", s)
+
+
+def md_to_html(body: str) -> str:
+    """Tiny, safe markdown subset (bullets, numbers, bold, paragraphs). Everything is HTML-escaped first."""
+    out, mode = [], None
+
+    def close():
+        nonlocal mode
+        if mode:
+            out.append(f"</{mode}>")
+            mode = None
+
+    for line in body.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        b, n = re.match(r"^[-*•]\s+(.*)", s), re.match(r"^\d+[.)]\s+(.*)", s)
+        want = "ul" if b else "ol" if n else None
+        if want != mode:
+            close()
+            if want:
+                out.append(f"<{want}>")
+                mode = want
+        out.append(f"<li>{_inline((b or n).group(1))}</li>" if want else f"<p>{_inline(s)}</p>")
+    close()
+    return "".join(out)
+
+
 def render_guide(text: str):
-    """Show the guide as cards: an income-band badge, then one card per bold heading. Falls back to plain markdown."""
+    """Show the guide as colour-coded cards, one per bold heading. Falls back to plain markdown."""
     parts = re.split(r"(?m)^\s*\*\*([^*\n]+?)\*\*\s*:?\s*$", text)
     if len(parts) < 3:
         st.markdown(text)
@@ -352,15 +411,15 @@ def render_guide(text: str):
         st.markdown(f"<div class='gs-band'>{html.escape(first.strip())}</div>", unsafe_allow_html=True)
         if rest.strip():
             st.markdown(rest)
-    icons, note = ["✅", "⚠️", "🧭", "📍"], ""
+    icons, classes, note = ["✅", "⚠️", "🧭", "📍"], ["gs-opt", "gs-chk", "gs-nxt", "gs-st"], ""
     for n, i in enumerate(range(1, len(parts) - 1, 2)):
         head, body = parts[i].strip(), parts[i + 1].strip()
         m = re.search(r"(?im)^(not covered by the documents:.*)$", body)
         if m:
             note, body = m.group(1), body.replace(m.group(1), "").strip()
-        with st.container(border=True):
-            st.markdown(f"**{icons[min(n, 3)]} {head}**")
-            st.markdown(body)
+        k = min(n, 3)
+        st.markdown(f"<div class='gs-card {classes[k]}'><div class='gs-card-h'><span class='gs-ico'>{icons[k]}</span>"
+                    f"{html.escape(head)}</div>{md_to_html(body)}</div>", unsafe_allow_html=True)
     if note:
         st.caption("ℹ️ " + note)
 
@@ -385,10 +444,11 @@ st.markdown(f"<div class='gs-marquee' role='note'><span style='animation-duratio
             f"{html.escape(_banner)}</span></div>", unsafe_allow_html=True)
 st.markdown(f"<div class='gs-hero'><div class='gs-hero-title'>🏠 GharSaathi</div>"
             f"<div class='gs-hero-sub'>{html.escape(t('tagline'))}</div></div>", unsafe_allow_html=True)
-_, head_r = st.columns([2, 2])
-head_r.segmented_control("🌐 Language / भाषा", ["English", "हिन्दी"], default="हिन्दी" if lang() == "hi" else "English",
-                         key="w_lang", label_visibility="collapsed")
-st.markdown(f"<div class='gs-note'>ℹ️ {html.escape(t('notice'))}</div>", unsafe_allow_html=True)
+b_l, b_r = st.columns([3, 2])
+b_l.markdown("<div class='gs-badges'>" + "".join(f"<span>✔ {html.escape(t(k))}</span>" for k in ("badge1", "badge2", "badge3")) + "</div>",
+             unsafe_allow_html=True)
+b_r.segmented_control("🌐 Language / भाषा", ["English", "हिन्दी"], default="हिन्दी" if lang() == "hi" else "English",
+                      key="w_lang", label_visibility="collapsed")
 
 A = st.session_state.setdefault("answers", dict(DEFAULTS))
 step = st.session_state.get("step", 1)
@@ -396,80 +456,90 @@ step = st.session_state.get("step", 1)
 # ------------------------------------------------------------------ intake wizard
 if "profile" not in st.session_state:
     steps_bar(step)
-    st.subheader(t("s" + str(step)))
-    if step == 1:
-        c1, c2 = st.columns(2)
-        s_opts = [SELECT] + STATES
-        state = c1.selectbox(t("state"), s_opts, index=s_opts.index(A["state"]) if A["state"] in s_opts else 0,
-                             key="w_state", format_func=L)
-        pick, other, city = SELECT, "", ""
-        if state == SELECT:
-            c2.selectbox(t("city"), [t("choose_state")], disabled=True, key="w_city_wait")
-        else:
-            c_opts = [SELECT] + load_cities().get(state, []) + [OTHER_CITY]
-            idx = c_opts.index(A["city_pick"]) if A["state"] == state and A["city_pick"] in c_opts else 0
-            pick = c2.selectbox(t("city"), c_opts, index=idx, key=f"w_city_{state}", format_func=L)
-            city = "" if pick == SELECT else pick
-            if pick == OTHER_CITY:
-                other = st.text_input(t("type_city"), value=A["city_other"], key=f"w_city_other_{state}")
-                city = other
-        A.update(state=state, city=city, city_pick=pick, city_other=other)
-        known = place_states(city) if city.strip() else []
-        conflict = bool(known) and state != SELECT and state not in known
-        ok_key = f"w_state_ok_{state}_{city.strip().lower()}"
-        if conflict:
-            st.warning(t("place_conflict", city=city.strip(), states=", ".join(known), state=state))
-            st.checkbox(t("confirm_state"), key=ok_key)
-        if st.button(t("next"), type="primary"):
-            if state == SELECT or not city.strip():
-                st.warning(t("warn_place"))
-            elif conflict and not st.session_state.get(ok_key):
-                st.warning(t("warn_conflict"))
+    with st.container(border=True):
+        st.subheader(t("s" + str(step)))
+        if step == 1:
+            c1, c2 = st.columns(2)
+            s_opts = [SELECT] + STATES
+            state = c1.selectbox(t("state"), s_opts, index=s_opts.index(A["state"]) if A["state"] in s_opts else 0,
+                                 key="w_state", format_func=L)
+            pick, other, city = SELECT, "", ""
+            if state == SELECT:
+                c2.selectbox(t("city"), [t("choose_state")], disabled=True, key="w_city_wait")
             else:
+                c_opts = [SELECT] + load_cities().get(state, []) + [OTHER_CITY]
+                idx = c_opts.index(A["city_pick"]) if A["state"] == state and A["city_pick"] in c_opts else 0
+                pick = c2.selectbox(t("city"), c_opts, index=idx, key=f"w_city_{state}", format_func=L)
+                city = "" if pick == SELECT else pick
+                if pick == OTHER_CITY:
+                    other = st.text_input(t("type_city"), value=A["city_other"], key=f"w_city_other_{state}")
+                    city = other
+            A.update(state=state, city=city, city_pick=pick, city_other=other)
+            known = place_states(city) if city.strip() else []
+            conflict = bool(known) and state != SELECT and state not in known
+            ok_key = f"w_state_ok_{state}_{city.strip().lower()}"
+            if conflict:
+                st.warning(t("place_conflict", city=city.strip(), states=", ".join(known), state=state))
+                st.checkbox(t("confirm_state"), key=ok_key)
+            if st.button(t("next"), type="primary"):
+                if state == SELECT or not city.strip():
+                    st.warning(t("warn_place"))
+                elif conflict and not st.session_state.get(ok_key):
+                    st.warning(t("warn_conflict"))
+                else:
+                    go(2)
+                    st.rerun()
+        elif step == 2:
+            A["occupation"] = st.selectbox(t("occ"), OCC, key="w_occ", format_func=L,
+                                           index=OCC.index(A["occupation"]) if A["occupation"] in OCC else None,
+                                           placeholder=t("select"))
+            A["income"] = st.number_input(t("income"), min_value=0, value=A["income"], step=1000, key="w_income")
+            A["gender"] = st.pills(t("gender"), GENDER, selection_mode="single", default=A["gender"], format_func=L, key="w_gender")
+            A["migrant"] = st.toggle(t("migrant"), value=A["migrant"], key="w_migrant")
+            A["owns"] = st.toggle(t("owns"), value=A["owns"], key="w_owns")
+            A["employer"] = st.toggle(t("employer"), value=A["employer"], key="w_employer")
+            b, n = st.columns(2)
+            if b.button(t("back")):
+                go(1)
+                st.rerun()
+            if n.button(t("next"), type="primary"):
+                if not A["occupation"] or not A["gender"]:
+                    st.warning(t("warn_you"))
+                else:
+                    go(3)
+                    st.rerun()
+        else:
+            st.markdown(f"**{t('need')}**")
+            tile_cols = st.columns(2)
+            for i, (opt, icon) in enumerate([("Short-term rental", "🗓️"), ("Long-term rental", "🏠"), ("Own a house", "🔑"), ("Not sure", "❓")]):
+                chosen = A["need"] == opt
+                if tile_cols[i % 2].button(f"{icon}  {L(opt)}" + ("  ✓" if chosen else ""), key=f"tile_need_{i}",
+                                           type="primary" if chosen else "secondary"):
+                    A["need"] = opt
+                    st.rerun()
+            A["proof"] = st.pills(t("proof"), PROOF, selection_mode="single", default=A["proof"], format_func=L, key="w_proof")
+            A["emi"] = st.number_input(t("emi"), min_value=0, value=A["emi"], step=500, key="w_emi")
+            b, n = st.columns(2)
+            if b.button(t("back")):
                 go(2)
                 st.rerun()
-    elif step == 2:
-        A["occupation"] = st.selectbox(t("occ"), OCC, key="w_occ", format_func=L,
-                                       index=OCC.index(A["occupation"]) if A["occupation"] in OCC else None,
-                                       placeholder=t("select"))
-        A["income"] = st.number_input(t("income"), min_value=0, value=A["income"], step=1000, key="w_income")
-        A["gender"] = st.pills(t("gender"), GENDER, selection_mode="single", default=A["gender"], format_func=L, key="w_gender")
-        A["migrant"] = st.toggle(t("migrant"), value=A["migrant"], key="w_migrant")
-        A["owns"] = st.toggle(t("owns"), value=A["owns"], key="w_owns")
-        A["employer"] = st.toggle(t("employer"), value=A["employer"], key="w_employer")
-        b, n = st.columns(2)
-        if b.button(t("back")):
-            go(1)
-            st.rerun()
-        if n.button(t("next"), type="primary"):
-            if not A["occupation"] or not A["gender"]:
-                st.warning(t("warn_you"))
-            else:
-                go(3)
-                st.rerun()
-    else:
-        A["need"] = st.pills(t("need"), NEED, selection_mode="single", default=A["need"], format_func=L, key="w_need")
-        A["proof"] = st.pills(t("proof"), PROOF, selection_mode="single", default=A["proof"], format_func=L, key="w_proof")
-        A["emi"] = st.number_input(t("emi"), min_value=0, value=A["emi"], step=500, key="w_emi")
-        b, n = st.columns(2)
-        if b.button(t("back")):
-            go(2)
-            st.rerun()
-        if n.button(t("show"), type="primary"):
-            if not A["need"] or not A["proof"]:
-                st.warning(t("warn_need"))
-            else:
-                st.session_state.profile = Profile(
-                    A["occupation"], int(A["income"]), A["city"].strip(), A["state"], A["gender"], A["migrant"],
-                    A["owns"], A["need"], A["employer"], A["proof"], int(A["emi"]))
-                st.rerun()
+            if n.button(t("show"), type="primary"):
+                if not A["need"] or not A["proof"]:
+                    st.warning(t("warn_need"))
+                else:
+                    st.session_state.profile = Profile(
+                        A["occupation"], int(A["income"]), A["city"].strip(), A["state"], A["gender"], A["migrant"],
+                        A["owns"], A["need"], A["employer"], A["proof"], int(A["emi"]))
+                    st.rerun()
 
 # ------------------------------------------------------------------ results
 else:
     profile = st.session_state.profile
     chips = [f"📍 {profile.city}, {profile.state}", L(profile.occupation), f"₹{profile.monthly_income:,}", L(profile.need)]
-    st.markdown("".join(f"<span class='gs-chip'>{html.escape(c)}</span>" for c in chips), unsafe_allow_html=True)
-    e1, e2, _ = st.columns([1, 1, 2])
+    summary = st.container(border=True)
+    with summary:
+        st.markdown("".join(f"<span class='gs-chip'>{html.escape(c)}</span>" for c in chips), unsafe_allow_html=True)
+        e1, e2, _ = st.columns([1.3, 1.3, 2.4])
     if e1.button(t("edit")):
         st.session_state.pop("profile", None)
         for k in [k for k in st.session_state if k.startswith(("plan_", "loans_"))] + ["history", "loan_choice"]:
@@ -602,6 +672,8 @@ else:
                     st.audio(mp3, format="audio/mp3")
             if not answer.startswith(NOTICE_PREFIXES):  # don't feed system notices back to the model as history
                 st.session_state.history += [{"role": "user", "content": q}, {"role": "assistant", "content": answer}]
+
+st.markdown(f"<div class='gs-foot'>{html.escape(t('notice'))}<br>GharSaathi · {html.escape(t('foot'))}</div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ sidebar
 @st.fragment(run_every=5 if refresh.is_running() else None)  # polls every 5 s only while a check is running
