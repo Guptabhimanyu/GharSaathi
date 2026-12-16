@@ -1,3 +1,4 @@
+import base64
 import html
 import json
 import os
@@ -72,6 +73,16 @@ div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 16px; background
 .gs-marquee span {display: inline-block; padding: 0.45rem 0 0.45rem 100%; animation: gs-scroll 30s linear infinite;}
 .gs-marquee:hover span {animation-play-state: paused;}
 @keyframes gs-scroll {from {transform: translateX(0);} to {transform: translateX(-100%);}}
+.gs-hero {position: relative; overflow: hidden;}
+.gs-hero-text {position: relative; z-index: 1; max-width: 62%;}
+.gs-hero-art {position: absolute; right: 0.8rem; bottom: 0; height: 92%; z-index: 0; pointer-events: none;}
+.gs-pill {display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.55); color: #fff; border-radius: 999px;
+          padding: 2px 11px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.45rem;}
+.gs-stephead {display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 0.7rem;}
+.gs-stephead span {font-size: 1.7rem; font-weight: 800; color: #0B4F4A; line-height: 1.2;}
+.gs-stephead img {height: 66px; flex: none;}
+.gs-dochead {display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; font-weight: 700; color: #0B4F4A;}
+.gs-dochead img {height: 44px;}
 /* steps, chips, badges */
 .gs-steps {display: flex; gap: 0.5rem; margin: 0.4rem 0 1rem;}
 .gs-step {flex: 1; text-align: center; padding: 0.5rem 0.2rem; border-radius: 999px; background: #EAF1EF; color: #6B7280; font-weight: 600; font-size: 0.9rem;}
@@ -84,7 +95,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 16px; background
 .gs-chip {display: inline-block; background: #E6F4F1; color: #0F766E; border-radius: 999px; padding: 4px 13px; margin: 2px 6px 2px 0; font-size: 0.9rem; font-weight: 600;}
 .gs-foot {text-align: center; color: #6B7280; font-size: 0.8rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #E3ECEA;}
 @media (prefers-reduced-motion: reduce) {.gs-marquee {white-space: normal;} .gs-marquee span {animation: none; padding: 0.45rem 0.8rem;} .gs-card {animation: none;}}
-@media (max-width: 640px) {.block-container {padding-left: 1rem; padding-right: 1rem;} .gs-hero-title {font-size: 1.65rem;} .gs-hero {padding: 1.1rem 1.2rem;}}
+@media (max-width: 640px) {.gs-hero-art {display: none;} .gs-hero-text {max-width: 100%;} .gs-stephead img {height: 48px;} .block-container {padding-left: 1rem; padding-right: 1rem;} .gs-hero-title {font-size: 1.65rem;} .gs-hero {padding: 1.1rem 1.2rem;}}
 </style>""", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ text
@@ -109,6 +120,7 @@ T = {
         "good_to_know": "Good to know", "docs_title": "Documents to keep ready", "docs_note": "From the official portal's “Documents Required” page (copied Nov 2026). For rental housing (ARH), confirm the list on the ARH portal.",
         "badge1": "Official sources only", "badge2": "Hindi + English", "badge3": "Free, no sign-up",
         "foot": "Made for learning. Not a government service.",
+        "pill": "Unofficial · for learning", "verified": "Documents last verified",
         "step": "Step {n} of 3", "st1": "Where", "st2": "About you", "st3": "Needs",
         "state_docs": "State documents used for {s}: {n}",
         "state_none": "No {s}-specific documents in my library yet, so this guide uses national rules. Check local rules with your urban local body.", "s1": "Where do you live?", "s2": "About you", "s3": "What do you need?",
@@ -158,6 +170,7 @@ T = {
         "good_to_know": "ध्यान दें", "docs_title": "तैयार रखने के दस्तावेज़", "docs_note": "आधिकारिक पोर्टल के “आवश्यक दस्तावेज़” पेज से (नवंबर 2026 में लिया गया)। किराये के आवास (ARH) के लिए सूची ARH पोर्टल पर दोबारा जाँचें।",
         "badge1": "केवल आधिकारिक स्रोत", "badge2": "हिन्दी + English", "badge3": "मुफ़्त, बिना साइन-अप",
         "foot": "सीखने के लिए बनाया गया। यह सरकारी सेवा नहीं है।",
+        "pill": "अनौपचारिक · सीखने के लिए", "verified": "दस्तावेज़ों की अंतिम जाँच",
         "step": "चरण {n} / 3", "st1": "स्थान", "st2": "आप", "st3": "ज़रूरत",
         "state_docs": "{s} के राज्य-स्तरीय दस्तावेज़: {n}",
         "state_none": "{s} के लिए अभी कोई राज्य-स्तरीय दस्तावेज़ नहीं है, इसलिए यह गाइड राष्ट्रीय नियमों पर आधारित है। स्थानीय नियम अपने नगर निकाय से पूछें।", "s1": "आप कहाँ रहते हैं?", "s2": "आपके बारे में", "s3": "आपको क्या चाहिए?",
@@ -191,13 +204,13 @@ T = {
 HI = {"Factory / industrial worker": "फैक्ट्री / औद्योगिक मज़दूर", "Construction worker": "निर्माण मज़दूर",
       "Domestic / gig / informal worker": "घरेलू / गिग / असंगठित कामगार", "Student": "विद्यार्थी",
       "Salaried employee (private)": "निजी नौकरीपेशा",
-      "Government employee / Public Sector": "सरकारी कर्मचारी / सार्वजनिक क्षेत्र", "Street vendor / rickshaw puller": "रेहड़ी-पटरी विक्रेता / रिक्शा चालक", "Self-employed / small business": "स्वरोज़गार / छोटा व्यवसाय",
+      "Government employee": "सरकारी कर्मचारी", "Street vendor / rickshaw puller": "रेहड़ी-पटरी विक्रेता / रिक्शा चालक", "Self-employed / small business": "स्वरोज़गार / छोटा व्यवसाय",
       "Other": "अन्य", "Female": "महिला", "Male": "पुरुष", "Short-term rental": "अल्पकालिक किराया",
       "Long-term rental": "दीर्घकालिक किराया", "Own a house": "अपना घर लेना", "Not sure": "पक्का नहीं पता",
       "Salary slips": "वेतन पर्ची", "Bank statements only": "सिर्फ़ बैंक स्टेटमेंट",
       "Mostly cash, no proof": "ज़्यादातर नकद, कोई प्रमाण नहीं"}
 OCC = ["Factory / industrial worker", "Construction worker", "Domestic / gig / informal worker", "Student",
-       "Salaried employee (private)", "Government employee / Public Sector Employee", "Street vendor / rickshaw puller",
+       "Salaried employee (private)", "Government employee", "Street vendor / rickshaw puller",
        "Self-employed / small business", "Other"]
 GENDER, NEED = ["Female", "Male", "Other"], ["Short-term rental", "Long-term rental", "Own a house", "Not sure"]
 PROOF = ["Salary slips", "Bank statements only", "Mostly cash, no proof"]
@@ -352,11 +365,22 @@ def show_documents(profile):
         return
     buy = "own" in profile.need.lower() or "not sure" in profile.need.lower()
     with st.container(border=True):
-        st.markdown(f"**📄 {t('docs_title')}**")
+        st.markdown(f"<div class='gs-dochead'><span>{html.escape(t('docs_title'))}</span>{art('docs')}</div>", unsafe_allow_html=True)
         for it in doc["items"]:
             if buy or not it.get("blc_only"):
                 st.markdown(f"- {it[lang()]}")
         st.caption(t("docs_note"))
+
+
+@st.cache_data
+def art(name: str, height: int = 0, cls: str = "") -> str:
+    """An illustration from static/img/<name>.svg as an <img> tag (decorative, so no alt text)."""
+    try:
+        data = base64.b64encode(Path(f"static/img/{name}.svg").read_bytes()).decode()
+    except Exception:
+        return ""
+    style = f" style='height:{height}px'" if height else ""
+    return f"<img class='{cls}' alt='' aria-hidden='true' src='data:image/svg+xml;base64,{data}'{style}>"
 
 
 def steps_bar(step: int):
@@ -442,8 +466,9 @@ if _pick:
 _banner = t("banner")
 st.markdown(f"<div class='gs-marquee' role='note'><span style='animation-duration:{max(20, int(len(_banner) * 0.22))}s'>"
             f"{html.escape(_banner)}</span></div>", unsafe_allow_html=True)
-st.markdown(f"<div class='gs-hero'><div class='gs-hero-title'>🏠 GharSaathi</div>"
-            f"<div class='gs-hero-sub'>{html.escape(t('tagline'))}</div></div>", unsafe_allow_html=True)
+st.markdown(f"<div class='gs-hero'>{art('hero', cls='gs-hero-art')}<div class='gs-hero-text'>"
+            f"<span class='gs-pill'>{html.escape(t('pill'))}</span><div class='gs-hero-title'>🏠 GharSaathi</div>"
+            f"<div class='gs-hero-sub'>{html.escape(t('tagline'))}</div></div></div>", unsafe_allow_html=True)
 b_l, b_r = st.columns([3, 2])
 b_l.markdown("<div class='gs-badges'>" + "".join(f"<span>✔ {html.escape(t(k))}</span>" for k in ("badge1", "badge2", "badge3")) + "</div>",
              unsafe_allow_html=True)
@@ -457,7 +482,8 @@ step = st.session_state.get("step", 1)
 if "profile" not in st.session_state:
     steps_bar(step)
     with st.container(border=True):
-        st.subheader(t("s" + str(step)))
+        st.markdown(f"<div class='gs-stephead'><span>{html.escape(t('s' + str(step)))}</span>{art('s' + str(step))}</div>",
+                    unsafe_allow_html=True)
         if step == 1:
             c1, c2 = st.columns(2)
             s_opts = [SELECT] + STATES
@@ -673,7 +699,7 @@ else:
             if not answer.startswith(NOTICE_PREFIXES):  # don't feed system notices back to the model as history
                 st.session_state.history += [{"role": "user", "content": q}, {"role": "assistant", "content": answer}]
 
-st.markdown(f"<div class='gs-foot'>{html.escape(t('notice'))}<br>GharSaathi · {html.escape(t('foot'))}</div>", unsafe_allow_html=True)
+st.markdown(f"<div class='gs-foot'>{html.escape(t('notice'))}<br>{html.escape(t('verified'))}: {html.escape(last_checked())} · GharSaathi · {html.escape(t('foot'))}</div>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ sidebar
 @st.fragment(run_every=5 if refresh.is_running() else None)  # polls every 5 s only while a check is running
@@ -692,19 +718,24 @@ def refresh_panel():
         ago = int((time.time() - s["last"]) / 60)
         st.caption(f"Last check ended {ago} min ago. Next one in about {s['next_in_s'] / 3600:.1f} h (it starts when someone opens the app).")
         report = s["report"]
-        bad = [k for k, v in report.items() if v.startswith(("failed", "skipped"))]
-        if report and len(bad) == len(report):
+        failed = {k: v for k, v in report.items() if v.startswith(("failed", "skipped"))}
+        missing = [k for k, v in failed.items() if "no copy yet" in v or v.startswith("skipped")]
+        saved = [k for k in failed if k not in missing]
+        if report and len(failed) == len(report):
             st.caption("⚠️ This server could not reach any of the government sites, so documents are only as recent as the last "
                        "update pushed to GitHub. Run refresh.py on your own computer, or use the scheduled job (see README).")
-        elif bad:
-            st.caption(f"⚠️ {len(bad)} of {len(report)} documents could not be checked (see Document status).")
-    else:
-        st.caption(f"Automatic check: runs when the app starts, then about every {s['interval_h']:g} h.")
+        else:
+            if missing:
+                st.caption(f"⚠️ {len(missing)} document(s) have no copy at all: {', '.join(missing)} (see Document status).")
+            if saved:
+                st.caption(f"ℹ️ {len(saved)} document(s) could not be re-checked online; their saved copies are being used.")
     with st.expander("Document status"):
         if not s["report"]:
             st.caption("No check has finished since the app started.")
         for doc_id, msg in sorted(s["report"].items()):
-            st.caption(("✅ " if msg in ("up to date", "updated") else "⚠️ ") + f"{doc_id}: {msg}")
+            icon = ("✅ " if msg in ("up to date", "updated") else "📎 " if msg.startswith("manual file (") else
+                    "ℹ️ " if "using the saved copy" in msg else "⚠️ ")
+            st.caption(f"{icon}{doc_id}: {msg}")
 
 
 with st.sidebar:
