@@ -73,6 +73,20 @@ div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 16px; background
 .gs-marquee span {display: inline-block; padding: 0.45rem 0 0.45rem 100%; animation: gs-scroll 30s linear infinite;}
 .gs-marquee:hover span {animation-play-state: paused;}
 @keyframes gs-scroll {from {transform: translateX(0);} to {transform: translateX(-100%);}}
+.gs-car {position: relative; height: 158px; border-radius: 18px; overflow: hidden; margin: 0.2rem 0 0.7rem; box-shadow: 0 4px 14px rgba(0,0,0,.14);}
+.gs-slide {position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1.4rem 1.6rem;
+           background: linear-gradient(120deg, var(--b1), var(--b2)); color: #fff; opacity: 0;
+           animation-name: gs-slide; animation-iteration-count: infinite; animation-timing-function: ease-in-out;}
+.gs-slide-h {font-size: 1.35rem; font-weight: 800; line-height: 1.2;}
+.gs-slide-p {margin-top: 0.3rem; font-size: 0.95rem; max-width: 31rem; line-height: 1.4;}
+.gs-slide-src {margin-top: 0.35rem; font-size: 0.72rem; opacity: 0.85; font-style: italic;}
+.gs-slide-art {height: 104px; flex: none;}
+.gs-dots {position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; gap: 6px; z-index: 3;}
+.gs-dots i {display: block; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.5); animation-name: gs-dot; animation-iteration-count: infinite; animation-timing-function: step-end;}
+.gs-car:hover .gs-slide, .gs-car:hover .gs-dots i {animation-play-state: paused;}
+.gs-latest {display: flex; align-items: center; gap: 0.7rem; background: #FEF3C7; border: 1px solid #F5D98B; border-radius: 12px; padding: 0.55rem 0.8rem;
+            font-size: 0.9rem; color: #4B3A0B; margin-bottom: 0.9rem;}
+.gs-tag {background: #DC2626; color: #fff; font-weight: 700; border-radius: 8px; padding: 0.25rem 0.6rem; font-size: 0.8rem; white-space: nowrap;}
 .gs-hero {position: relative; overflow: hidden;}
 .gs-hero-text {position: relative; z-index: 1; max-width: 62%;}
 .gs-hero-art {position: absolute; right: 0.8rem; bottom: 0; height: 92%; z-index: 0; pointer-events: none;}
@@ -94,8 +108,8 @@ div[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 16px; background
 .gs-band {background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; border-radius: 14px; padding: 0.65rem 1rem; font-weight: 700; margin-bottom: 0.4rem;}
 .gs-chip {display: inline-block; background: #E6F4F1; color: #0F766E; border-radius: 999px; padding: 4px 13px; margin: 2px 6px 2px 0; font-size: 0.9rem; font-weight: 600;}
 .gs-foot {text-align: center; color: #6B7280; font-size: 0.8rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #E3ECEA;}
-@media (prefers-reduced-motion: reduce) {.gs-marquee {white-space: normal;} .gs-marquee span {animation: none; padding: 0.45rem 0.8rem;} .gs-card {animation: none;}}
-@media (max-width: 640px) {.gs-hero-art {display: none;} .gs-hero-text {max-width: 100%;} .gs-stephead img {height: 48px;} .block-container {padding-left: 1rem; padding-right: 1rem;} .gs-hero-title {font-size: 1.65rem;} .gs-hero {padding: 1.1rem 1.2rem;}}
+@media (prefers-reduced-motion: reduce) {.gs-slide {animation: none !important;} .gs-slide:first-child {opacity: 1;} .gs-dots {display: none;} .gs-marquee {white-space: normal;} .gs-marquee span {animation: none; padding: 0.45rem 0.8rem;} .gs-card {animation: none;}}
+@media (max-width: 640px) {.gs-slide-art {display: none;} .gs-car {height: 172px;} .gs-slide-h {font-size: 1.2rem;} .gs-hero-art {display: none;} .gs-hero-text {max-width: 100%;} .gs-stephead img {height: 48px;} .block-container {padding-left: 1rem; padding-right: 1rem;} .gs-hero-title {font-size: 1.65rem;} .gs-hero {padding: 1.1rem 1.2rem;}}
 </style>""", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ text
@@ -121,6 +135,7 @@ T = {
         "badge1": "Official sources only", "badge2": "Hindi + English", "badge3": "Free, no sign-up",
         "foot": "Made for learning. Not a government service.",
         "pill": "Unofficial · for learning", "verified": "Documents last verified",
+        "latest_tag": "📢 Latest update", "latest_new": "{label}: new version picked up on {date}.", "latest_verified": "Documents last verified: {date}.",
         "step": "Step {n} of 3", "st1": "Where", "st2": "About you", "st3": "Needs",
         "state_docs": "State documents used for {s}: {n}",
         "state_none": "No {s}-specific documents in my library yet, so this guide uses national rules. Check local rules with your urban local body.", "s1": "Where do you live?", "s2": "About you", "s3": "What do you need?",
@@ -171,6 +186,7 @@ T = {
         "badge1": "केवल आधिकारिक स्रोत", "badge2": "हिन्दी + English", "badge3": "मुफ़्त, बिना साइन-अप",
         "foot": "सीखने के लिए बनाया गया। यह सरकारी सेवा नहीं है।",
         "pill": "अनौपचारिक · सीखने के लिए", "verified": "दस्तावेज़ों की अंतिम जाँच",
+        "latest_tag": "📢 ताज़ा अपडेट", "latest_new": "{label}: नया संस्करण {date} को मिला।", "latest_verified": "दस्तावेज़ों की अंतिम जाँच: {date}।",
         "step": "चरण {n} / 3", "st1": "स्थान", "st2": "आप", "st3": "ज़रूरत",
         "state_docs": "{s} के राज्य-स्तरीय दस्तावेज़: {n}",
         "state_none": "{s} के लिए अभी कोई राज्य-स्तरीय दस्तावेज़ नहीं है, इसलिए यह गाइड राष्ट्रीय नियमों पर आधारित है। स्थानीय नियम अपने नगर निकाय से पूछें।", "s1": "आप कहाँ रहते हैं?", "s2": "आपके बारे में", "s3": "आपको क्या चाहिए?",
@@ -383,6 +399,52 @@ def art(name: str, height: int = 0, cls: str = "") -> str:
     return f"<img class='{cls}' alt='' aria-hidden='true' src='data:image/svg+xml;base64,{data}'{style}>"
 
 
+@st.cache_data
+def load_banners() -> list:
+    try:
+        return json.loads(Path("static/banners.json").read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def show_carousel():
+    """A pure-CSS rotating banner (no JavaScript): slides come from static/banners.json; it pauses on hover and stops for reduced motion."""
+    slides = [s for s in load_banners() if re.fullmatch(r"#[0-9A-Fa-f]{6}", s.get("c1", "")) and re.fullmatch(r"#[0-9A-Fa-f]{6}", s.get("c2", ""))]
+    if not slides:
+        return
+    n, step_s = len(slides), 6
+    pct = 100 / n
+    css = ("@keyframes gs-slide {0% {opacity: 0; transform: translateX(24px);} @A@%, @B@% {opacity: 1; transform: none;} @C@%, 100% {opacity: 0;}}"
+           "@keyframes gs-dot {0%, @D@% {background: #fff; transform: scale(1.3);} @C@%, 100% {background: rgba(255,255,255,.5); transform: none;}}"
+           ".gs-slide, .gs-dots i {animation-duration: @T@s;}")
+    for token, val in {"@A@": f"{pct * 0.12:.1f}", "@B@": f"{pct * 0.88:.1f}", "@C@": f"{pct:.1f}", "@D@": f"{pct - 0.1:.1f}", "@T@": str(n * step_s)}.items():
+        css = css.replace(token, val)
+    items = []
+    for i, s in enumerate(slides):
+        src = f"<div class='gs-slide-src'>{html.escape(s['source'][lang()])}</div>" if s.get("source") else ""
+        items.append(f"<div class='gs-slide' style='--b1:{s['c1']};--b2:{s['c2']};animation-delay:{i * step_s}s'>"
+                     f"<div><div class='gs-slide-h'>{html.escape(s['title'][lang()])}</div>"
+                     f"<div class='gs-slide-p'>{html.escape(s['text'][lang()])}</div>{src}</div>{art(s['art'], cls='gs-slide-art')}</div>")
+    dots = "".join(f"<i style='animation-delay:{i * step_s}s'></i>" for i in range(n))
+    st.markdown(f"<style>{css}</style><div class='gs-car' role='region' aria-label='GharSaathi highlights'>{''.join(items)}"
+                f"<div class='gs-dots'>{dots}</div></div>", unsafe_allow_html=True)
+
+
+def show_latest():
+    """Amber strip: the newest document version we picked up, and when documents were last verified."""
+    try:
+        m = json.loads(MANIFEST.read_text())
+    except Exception:
+        m = {}
+    rows = [(v["changed_at"], v.get("label", k)) for k, v in m.items() if v.get("changed_at")]
+    text = t("latest_verified", date=last_checked())
+    if rows:
+        when, label = max(rows)
+        text = t("latest_new", label=label, date=when[:10]) + " " + text
+    st.markdown(f"<div class='gs-latest'><span class='gs-tag'>{html.escape(t('latest_tag'))}</span><span>{html.escape(text)}</span></div>",
+                unsafe_allow_html=True)
+
+
 def steps_bar(step: int):
     labels = [t("st1"), t("st2"), t("st3")]
     items = "".join(
@@ -480,6 +542,9 @@ step = st.session_state.get("step", 1)
 
 # ------------------------------------------------------------------ intake wizard
 if "profile" not in st.session_state:
+    if step == 1:
+        show_carousel()
+        show_latest()
     steps_bar(step)
     with st.container(border=True):
         st.markdown(f"<div class='gs-stephead'><span>{html.escape(t('s' + str(step)))}</span>{art('s' + str(step))}</div>",

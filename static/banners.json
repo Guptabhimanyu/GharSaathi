@@ -1,0 +1,20 @@
+[
+  {"art": "s3", "c1": "#0B5F59", "c2": "#14B8A6",
+   "title": {"en": "Need a rented home?", "hi": "किराये का घर चाहिए?"},
+   "text": {"en": "Affordable Rental Housing (ARH) is for EWS and LIG families who need a home for a short time.",
+            "hi": "किफ़ायती किराये का आवास (ARH) उन EWS और LIG परिवारों के लिए है जिन्हें कम अवधि के लिए घर चाहिए।"}},
+  {"art": "s1", "c1": "#1E3A8A", "c2": "#3B82F6",
+   "title": {"en": "Want to buy or build?", "hi": "घर खरीदना या बनाना है?"},
+   "text": {"en": "Home-loan interest subsidy: 4% on the first ₹8 lakh of the loan, for up to 12 years (EWS, LIG and MIG).",
+            "hi": "गृह-ऋण पर ब्याज सब्सिडी: लोन के पहले ₹8 लाख पर 4%, अधिकतम 12 वर्ष तक (EWS, LIG और MIG)।"},
+   "source": {"en": "Source: official ISS page, checked Nov 2026", "hi": "स्रोत: आधिकारिक ISS पेज, नवंबर 2026 में जाँचा गया"}},
+  {"art": "docs", "c1": "#78350F", "c2": "#B45309",
+   "title": {"en": "Keep these ready", "hi": "ये दस्तावेज़ तैयार रखें"},
+   "text": {"en": "Aadhaar details of every family member, a bank account linked with Aadhaar, and income proof as a PDF under 100 KB.",
+            "hi": "परिवार के हर सदस्य का आधार विवरण, आधार से जुड़ा बैंक खाता, और 100 KB से छोटा आय प्रमाण (PDF)।"},
+   "source": {"en": "Source: official portal's Documents Required page, copied Nov 2026", "hi": "स्रोत: आधिकारिक पोर्टल का आवश्यक दस्तावेज़ पेज, नवंबर 2026"}},
+  {"art": "s2", "c1": "#5B21B6", "c2": "#7C3AED",
+   "title": {"en": "Ask in Hindi or English", "hi": "हिन्दी या English में पूछें"},
+   "text": {"en": "Type your question or speak it. Every answer shows the official document it came from.",
+            "hi": "अपना सवाल लिखें या बोलें। हर उत्तर के साथ आधिकारिक दस्तावेज़ का स्रोत दिखता है।"}}
+]
